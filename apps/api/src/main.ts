@@ -1,4 +1,10 @@
-import { isRole } from '@inkwell/contracts';
+import { ConfigError } from '@inkwell/observability';
+import { loadApiConfig } from './config.js';
 
-const input: unknown = process.argv[2];
-process.stdout.write(`${String(input)} is ${isRole(input) ? 'a valid' : 'NOT a valid'} role\n`);
+try {
+  const config = loadApiConfig();
+  process.stdout.write(`config OK: env=${config.NODE_ENV} port=${config.API_PORT}\n`);
+} catch (err) {
+  process.stderr.write(`${err instanceof ConfigError ? err.message : String(err)}\n`);
+  process.exit(1);
+}

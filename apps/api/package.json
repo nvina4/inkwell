@@ -10,6 +10,8 @@
     "start": "node dist/main.js"
   },
   "dependencies": {
-    "@inkwell/contracts": "workspace:*"
+    "@inkwell/contracts": "workspace:*",
+    "@inkwell/observability": "workspace:*",
+    "zod": "4.6.7"
   }
 }
