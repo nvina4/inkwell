@@ -16,10 +16,6 @@ export const REDACT_PATHS: string[] = [
   '*.password',
   '*.token',
   '*.authorization',
-
-  '**.password',
-  '**.token',
-  '**.authorization',
 ];
 
 export function createLogger({ service, level }: LoggerConfig): Logger {
