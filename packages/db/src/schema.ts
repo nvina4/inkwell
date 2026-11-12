@@ -10,6 +10,10 @@ import {
   timestamp,
   uuid,
   primaryKey,
+  jsonb,
+  unique,
+  bigint,
+  inet,
 } from 'drizzle-orm/pg-core';
 import { ROLES } from '@inkwell/contracts';
 
@@ -54,6 +58,8 @@ export const documents = pgTable(
     index('documents_owner_recent_idx')
       .on(t.ownerId, t.updatedAt.desc())
       .where(sql`${t.deletedAt} IS NULL`),
+
+    index('documents_title_trgm_idx').using('gin', t.title.op('gin_trgm_ops')),
   ],
 );
 
@@ -110,4 +116,61 @@ export const documentStates = pgTable(
     updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [check('document_states_size_chk', sql`${t.sizeBytes} BETWEEN 0 AND 10485760`)],
+);
+
+export const documentVersions = pgTable(
+  'document_versions',
+  {
+    id: idColumn(),
+    documentId: uuid('document_id')
+      .notNull()
+      .references(() => documents.id, { onDelete: 'cascade' }),
+    state: bytea('state').notNull(),
+    stateHash: bytea('state_hash').notNull(),
+    name: text('name'),
+    contentJson: jsonb('content_json'),
+    contentText: text('content_text'),
+    createdBy: uuid('created_by').references(() => users.id, { onDelete: 'set null' }),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    unique('document_versions_doc_hash_key').on(t.documentId, t.stateHash),
+    index('document_versions_doc_recent_idx').on(t.documentId, t.createdAt.desc()),
+  ],
+);
+
+export const aiRequests = pgTable(
+  'ai_requests',
+  {
+    id: idColumn(),
+    documentId: uuid('document_id')
+      .notNull()
+      .references(() => documents.id, { onDelete: 'cascade' }),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    task: text('task').notNull(),
+    model: text('model').notNull(),
+    tokensIn: integer('tokens_in').notNull().default(0),
+    tokensOut: integer('tokens_out').notNull().default(0),
+    latencyMs: integer('latency_ms').notNull().default(0),
+    status: text('status').notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [index('ai_requests_user_recent_idx').on(t.userId, t.createdAt.desc())],
+);
+
+export const auditLog = pgTable(
+  'audit_log',
+  {
+    id: bigint('id', { mode: 'number' }).primaryKey().generatedAlwaysAsIdentity(),
+    actorId: uuid('actor_id').references(() => users.id, { onDelete: 'set null' }),
+    action: text('action').notNull(),
+    targetType: text('target_type').notNull(),
+    targetId: uuid('target_id'),
+    data: jsonb('data'),
+    ip: inet('ip'),
+    createdAt: createdAt(),
+  },
+  (t) => [index('audit_log_target_recent_idx').on(t.targetType, t.targetId, t.createdAt.desc())],
 );

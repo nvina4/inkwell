@@ -29,6 +29,27 @@
       "when": 1794511865648,
       "tag": "0003_tokens_and_states",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1794520140226,
+      "tag": "0004_pg_trgm",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1794520357169,
+      "tag": "0005_history_ai_audit",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1794520404778,
+      "tag": "0006_audit_log_append_only",
+      "breakpoints": true
     }
   ]
 }
