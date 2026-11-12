@@ -1,5 +1,17 @@
 import { sql } from 'drizzle-orm';
-import { customType, pgTable, text, timestamp, uuid } from 'drizzle-orm/pg-core';
+import {
+  check,
+  customType,
+  index,
+  integer,
+  pgEnum,
+  pgTable,
+  text,
+  timestamp,
+  uuid,
+  primaryKey,
+} from 'drizzle-orm/pg-core';
+import { ROLES } from '@inkwell/contracts';
 
 /** Case-insensitive text. Needs the citext extension (migration 0000). */
 const citext = customType<{ data: string }>({ dataType: () => 'citext' });
@@ -12,6 +24,8 @@ const idColumn = () =>
 
 const createdAt = () => timestamp('created_at', { withTimezone: true }).notNull().defaultNow();
 
+export const memberRole = pgEnum('member_role', ROLES);
+
 export const users = pgTable('users', {
   id: idColumn(),
   email: citext('email').notNull().unique('users_email_key'),
@@ -19,3 +33,44 @@ export const users = pgTable('users', {
   displayName: text('display_name').notNull(),
   createdAt: createdAt(),
 });
+
+export const documents = pgTable(
+  'documents',
+  {
+    id: idColumn(),
+    ownerId: uuid('owner_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'restrict' }),
+    title: text('title').notNull(),
+    createdAt: createdAt(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+    deletedAt: timestamp('deleted_at', { withTimezone: true }),
+    metaVersion: integer('meta_version').notNull().default(1),
+  },
+  (t) => [
+    check('documents_title_length_chk', sql`length(${t.title}) BETWEEN 1 AND 200`),
+    index('documents_owner_recent_idx')
+      .on(t.ownerId, t.updatedAt.desc())
+      .where(sql`${t.deletedAt} IS NULL`),
+  ],
+);
+
+export const documentMembers = pgTable(
+  'document_members',
+  {
+    documentId: uuid('document_id')
+      .notNull()
+      .references(() => documents.id, { onDelete: 'cascade' }),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    role: memberRole('role').notNull(),
+    grantedBy: uuid('granted_by').references(() => users.id, { onDelete: 'set null' }),
+    grantedAt: timestamp('granted_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    primaryKey({ name: 'document_members_pkey', columns: [t.documentId, t.userId] }),
+
+    index('document_members_user_doc_idx').on(t.userId, t.documentId),
+  ],
+);
