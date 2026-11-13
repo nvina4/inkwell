@@ -1,4 +1,4 @@
-import { pino, type Logger } from 'pino';
+import { pino, type DestinationStream, type Logger } from 'pino';
 
 export type { Logger } from 'pino';
 
@@ -18,16 +18,19 @@ export const REDACT_PATHS: string[] = [
   '*.authorization',
 ];
 
-export function createLogger({ service, level }: LoggerConfig): Logger {
-  return pino({
-    level,
+export function createLogger({ service, level }: LoggerConfig, destination?: DestinationStream): Logger {
+  return pino(
+    {
+      level,
 
-    base: { service },
+      base: { service },
 
-    redact: { paths: REDACT_PATHS, censor: '[redacted]' },
+      redact: { paths: REDACT_PATHS, censor: '[redacted]' },
 
-    timestamp: pino.stdTimeFunctions.isoTime,
+      timestamp: pino.stdTimeFunctions.isoTime,
 
-    formatters: { level: (label) => ({ level: label }) },
-  });
+      formatters: { level: (label) => ({ level: label }) },
+    },
+    destination,
+  );
 }

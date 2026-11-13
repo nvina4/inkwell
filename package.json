@@ -14,7 +14,8 @@
     "infra:reset": "docker compose down -v && docker compose up -d --wait",
     "db:migrate": "pnpm --filter @inkwell/db migrate",
     "db:seed": "pnpm --filter @inkwell/db seed",
-    "dev:api": "pnpm --filter @inkwell/api dev"
+    "dev:api": "pnpm --filter @inkwell/api dev",
+    "test": "turbo run test"
   },
   "author": "",
   "license": "ISC",
@@ -36,6 +37,7 @@
     "prettier": "3.9.10",
     "turbo": "2.11.10",
     "typescript": "6.0.3",
-    "typescript-eslint": "8.72.1"
+    "typescript-eslint": "8.72.1",
+    "vitest": "5.1.0"
   }
 }
