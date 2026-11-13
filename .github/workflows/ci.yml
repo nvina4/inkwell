@@ -1,0 +1,58 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+# If you push twice quickly, cancel the older run.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+
+      # Installs the pnpm version from package.json's "packageManager" field.
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      # --frozen-lockfile: fail if package.json and pnpm-lock.yaml disagree.
+      - name: Install
+        run: pnpm install --frozen-lockfile
+
+      - name: Format
+        run: pnpm format:check
+
+      - name: Lint
+        run: pnpm lint
+
+      - name: Typecheck
+        run: pnpm typecheck
+
+      - name: Build
+        run: pnpm build
+
+      # Fails if someone changed schema.ts but forgot to generate the migration.
+      - name: Migrations match schema
+        run: |
+          pnpm --filter @inkwell/db exec drizzle-kit generate --name=ci_drift_check
+          if [ -n "$(git status --porcelain -- packages/db/migrations)" ]; then
+            echo "::error::schema.ts and migrations are out of sync. Run 'pnpm --filter @inkwell/db generate' and commit."
+            exit 1
+          fi
+
+      # GitHub's Linux machines have Docker, so Testcontainers works there too.
+      - name: Test
+        run: pnpm test
