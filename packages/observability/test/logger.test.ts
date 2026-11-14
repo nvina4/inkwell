@@ -40,4 +40,10 @@ describe('logger redaction', () => {
     expect(JSON.stringify(lines)).not.toContain('hunter2');
     expect(JSON.stringify(lines)).not.toContain('abc123');
   });
+
+  it('hides the Authorization header of a logged HTTP request', () => {
+    const { logger, lines } = captureLogs();
+    logger.info({ req: { headers: { authorization: 'Bearer abc123', host: 'localhost' } } }, 'request');
+    expect(lines[0]?.req).toEqual({ headers: { authorization: '[redacted]', host: 'localhost' } });
+  });
 });

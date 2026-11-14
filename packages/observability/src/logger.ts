@@ -9,6 +9,10 @@ export interface LoggerConfig {
 
 /** Field paths whose values must never appear in logs. */
 export const REDACT_PATHS: string[] = [
+  'req.headers.authorization',
+  'req.headers.cookie',
+  'res.headers["set-cookie"]',
+
   'password',
   'token',
   'authorization',

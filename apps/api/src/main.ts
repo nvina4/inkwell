@@ -4,6 +4,7 @@ import { loadApiConfig, type ApiConfig } from './config.js';
 import { createApp } from './http/app.js';
 import { createRedis } from './infra/redis.js';
 import { createDb, createPool } from '@inkwell/db';
+import { createTokenService } from './modules/auth/tokens.js';
 
 let config: ApiConfig;
 try {
@@ -24,9 +25,12 @@ const redisQueue = createRedis(config.REDIS_QUEUE_URL, 'queue', logger);
 
 const db = createDb(pool);
 
+const tokens = createTokenService({ secret: config.JWT_SECRET, accessTtl: config.ACCESS_TOKEN_TTL });
+
 const app = createApp({
   logger,
   db,
+  tokens,
   readinessChecks: [
     { name: 'postgres', check: () => pool.query('SELECT 1') },
     { name: 'redisCache', check: () => redisCache.ping() },

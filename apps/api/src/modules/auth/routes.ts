@@ -5,12 +5,14 @@ import { Router } from 'express';
 import { HttpProblem } from '../../http/problem.js';
 import { isUniqueViolation } from '../../infra/pg-errors.js';
 import { hashPassword, verifyPassword } from './passwords.js';
+import { requireAuth, userIdOf } from './require-auth.js';
+import type { TokenService } from './tokens.js';
 
 const DUMMY_HASH = await hashPassword('not-a-real-password-just-for-timing');
 
 const publicUser = { id: users.id, email: users.email, displayName: users.displayName };
 
-export function authRouter(db: Database): Router {
+export function authRouter(db: Database, tokens: TokenService): Router {
   const router = Router();
 
   router.post('/register', async (req, res) => {
@@ -37,7 +39,22 @@ export function authRouter(db: Database): Router {
     if (user === undefined || !ok) {
       throw new HttpProblem(401, 'Invalid email or password');
     }
-    res.json({ user: { id: user.id, email: user.email, displayName: user.displayName } });
+    const accessToken = await tokens.signAccess(user.id);
+    res.json({
+      accessToken,
+      user: { id: user.id, email: user.email, displayName: user.displayName },
+    });
+  });
+
+  router.get('/me', requireAuth(tokens), async (req, res) => {
+    const [user] = await db
+      .select(publicUser)
+      .from(users)
+      .where(eq(users.id, userIdOf(req)));
+    if (user === undefined) {
+      throw new HttpProblem(401, 'Authentication required');
+    }
+    res.json({ user });
   });
 
   return router;

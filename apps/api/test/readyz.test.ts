@@ -7,6 +7,7 @@ import { GenericContainer, Wait, type StartedTestContainer } from 'testcontainer
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createApp } from '../src/http/app.js';
 import { createRedis } from '../src/infra/redis.js';
+import { createTokenService } from '../src/modules/auth/tokens.js';
 
 const logger = createLogger({ service: 'api-test', level: 'silent' });
 
@@ -50,6 +51,7 @@ describe('health endpoints', () => {
     await Promise.all([whenReady(redisCache), whenReady(redisQueue)]);
 
     app = createApp({
+      tokens: createTokenService({ secret: 'test-secret-that-is-at-least-32-characters', accessTtl: '15m' }),
       logger,
       db: createDb(pool),
       readinessChecks: [
