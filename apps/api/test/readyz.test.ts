@@ -53,6 +53,7 @@ describe('health endpoints', () => {
     app = createApp({
       tokens: createTokenService({ secret: 'test-secret-that-is-at-least-32-characters', accessTtl: '15m' }),
       logger,
+      secureCookies: false,
       db: createDb(pool),
       readinessChecks: [
         { name: 'postgres', check: () => pool.query('SELECT 1') },

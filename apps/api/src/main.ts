@@ -31,6 +31,7 @@ const app = createApp({
   logger,
   db,
   tokens,
+  secureCookies: config.NODE_ENV === 'production',
   readinessChecks: [
     { name: 'postgres', check: () => pool.query('SELECT 1') },
     { name: 'redisCache', check: () => redisCache.ping() },

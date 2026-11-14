@@ -13,9 +13,10 @@ export interface AppDeps {
   db: Database;
   tokens: TokenService;
   readinessChecks: ReadinessCheck[];
+  secureCookies: boolean;
 }
 
-export function createApp({ logger, db, tokens, readinessChecks }: AppDeps): Express {
+export function createApp({ logger, db, tokens, readinessChecks, secureCookies }: AppDeps): Express {
   const app = express();
   app.disable('x-powered-by');
 
@@ -29,7 +30,7 @@ export function createApp({ logger, db, tokens, readinessChecks }: AppDeps): Exp
   app.use(healthRouter(readinessChecks));
   app.use(express.json({ limit: '100kb' }));
 
-  app.use('/api/v1/auth', authRouter(db, tokens));
+  app.use('/api/v1/auth', authRouter({ db, tokens, secureCookies }));
 
   app.use(notFoundHandler);
   app.use(errorHandler);
