@@ -208,6 +208,12 @@ importers:
       '@inkwell/observability':
         specifier: workspace:*
         version: link:../../packages/observability
+      '@node-rs/argon2':
+        specifier: 2.2.2
+        version: 2.2.2
+      drizzle-orm:
+        specifier: 0.45.4
+        version: 0.45.4(@types/pg@8.23.1)(pg@8.23.1)
       express:
         specifier: 5.3.0
         version: 5.3.0
@@ -240,7 +246,11 @@ importers:
         specifier: 4.23.15
         version: 4.23.15
 
-  packages/contracts: {}
+  packages/contracts:
+    dependencies:
+      zod:
+        specifier: 4.6.7
+        version: 4.6.7
 
   packages/db:
     dependencies:

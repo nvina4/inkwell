@@ -1,4 +1,4 @@
-import { createPool } from '@inkwell/db';
+import { createPool, createDb } from '@inkwell/db';
 import { createLogger } from '@inkwell/observability';
 import { PostgreSqlContainer, type StartedPostgreSqlContainer } from '@testcontainers/postgresql';
 import type { Redis } from 'ioredis';
@@ -19,7 +19,6 @@ function startRedis(): Promise<StartedTestContainer> {
 
 const redisUrl = (c: StartedTestContainer) => `redis://${c.getHost()}:${c.getMappedPort(6379)}`;
 
-/** Resolves once the client is connected (our clients don't queue commands while connecting). */
 const whenReady = (r: Redis) =>
   r.status === 'ready'
     ? Promise.resolve()
@@ -50,14 +49,17 @@ describe('health endpoints', () => {
     redisQueue = createRedis(redisUrl(queueContainer), 'queue', logger);
     await Promise.all([whenReady(redisCache), whenReady(redisQueue)]);
 
-    app = createApp(logger, [
-      { name: 'postgres', check: () => pool.query('SELECT 1') },
-      { name: 'redisCache', check: () => redisCache.ping() },
-      { name: 'redisQueue', check: () => redisQueue.ping() },
-    ]);
+    app = createApp({
+      logger,
+      db: createDb(pool),
+      readinessChecks: [
+        { name: 'postgres', check: () => pool.query('SELECT 1') },
+        { name: 'redisCache', check: () => redisCache.ping() },
+        { name: 'redisQueue', check: () => redisQueue.ping() },
+      ],
+    });
   });
 
-  // Once, after all tests: close connections and delete the containers.
   afterAll(async () => {
     redisCache.disconnect();
     redisQueue.disconnect();

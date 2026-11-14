@@ -1,9 +1,9 @@
 import { createServer } from 'node:http';
-import { createPool } from '@inkwell/db';
 import { ConfigError, createLogger } from '@inkwell/observability';
 import { loadApiConfig, type ApiConfig } from './config.js';
 import { createApp } from './http/app.js';
 import { createRedis } from './infra/redis.js';
+import { createDb, createPool } from '@inkwell/db';
 
 let config: ApiConfig;
 try {
@@ -22,11 +22,17 @@ pool.on('error', (err) => {
 const redisCache = createRedis(config.REDIS_CACHE_URL, 'cache', logger);
 const redisQueue = createRedis(config.REDIS_QUEUE_URL, 'queue', logger);
 
-const app = createApp(logger, [
-  { name: 'postgres', check: () => pool.query('SELECT 1') },
-  { name: 'redisCache', check: () => redisCache.ping() },
-  { name: 'redisQueue', check: () => redisQueue.ping() },
-]);
+const db = createDb(pool);
+
+const app = createApp({
+  logger,
+  db,
+  readinessChecks: [
+    { name: 'postgres', check: () => pool.query('SELECT 1') },
+    { name: 'redisCache', check: () => redisCache.ping() },
+    { name: 'redisQueue', check: () => redisQueue.ping() },
+  ],
+});
 
 const server = createServer(app);
 server.listen(config.API_PORT, () => {

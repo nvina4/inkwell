@@ -1,28 +1,35 @@
+import type { Database } from '@inkwell/db';
 import type { Logger } from '@inkwell/observability';
 import express, { type Express } from 'express';
 import { pinoHttp } from 'pino-http';
+import { authRouter } from '../modules/auth/routes.js';
 import { errorHandler, notFoundHandler } from './error-handler.js';
 import { healthRouter, type ReadinessCheck } from './health.js';
 import { resolveRequestId } from './request-id.js';
 
-export function createApp(logger: Logger, readinessChecks: ReadinessCheck[]): Express {
+export interface AppDeps {
+  logger: Logger;
+  db: Database;
+  readinessChecks: ReadinessCheck[];
+}
+
+export function createApp({ logger, db, readinessChecks }: AppDeps): Express {
   const app = express();
-  app.disable('x-powered-by'); // don't advertise "Express" to attackers
+  app.disable('x-powered-by');
 
   app.use(
     pinoHttp({
       logger,
       genReqId: resolveRequestId,
-      // probes run every few seconds; keep them out of the logs
       autoLogging: { ignore: (req) => req.url === '/healthz' || req.url === '/readyz' },
     }),
   );
   app.use(healthRouter(readinessChecks));
   app.use(express.json({ limit: '100kb' }));
 
-  // Day 2: the /api/v1 routes go here.
+  app.use('/api/v1/auth', authRouter(db));
 
-  app.use(notFoundHandler); // nothing matched → 404
-  app.use(errorHandler); // must be last
+  app.use(notFoundHandler);
+  app.use(errorHandler);
   return app;
 }
