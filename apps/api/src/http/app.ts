@@ -7,6 +7,7 @@ import { errorHandler, notFoundHandler } from './error-handler.js';
 import { healthRouter, type ReadinessCheck } from './health.js';
 import { resolveRequestId } from './request-id.js';
 import type { TokenService } from '../modules/auth/tokens.js';
+import { documentsRouter } from '../modules/documents/routes.js';
 
 export interface AppDeps {
   logger: Logger;
@@ -31,6 +32,7 @@ export function createApp({ logger, db, tokens, readinessChecks, secureCookies }
   app.use(express.json({ limit: '100kb' }));
 
   app.use('/api/v1/auth', authRouter({ db, tokens, secureCookies }));
+  app.use('/api/v1/documents', documentsRouter({ db, tokens }));
 
   app.use(notFoundHandler);
   app.use(errorHandler);
