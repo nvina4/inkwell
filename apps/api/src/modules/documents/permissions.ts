@@ -2,9 +2,23 @@ import type { Role } from '@inkwell/contracts';
 import { documentMembers, documents, type Database } from '@inkwell/db';
 import { and, eq, isNull } from 'drizzle-orm';
 import { HttpProblem } from '../../http/problem.js';
+import type { Request } from 'express';
+import { z } from 'zod';
 
 /** Higher number = more power. An owner can do everything an editor can, and so on. */
 const ROLE_RANK: Record<Role, number> = { viewer: 1, editor: 2, owner: 3 };
+
+export function documentIdOf(req: Request): string {
+  const parsed = z.uuid().safeParse(req.params.id);
+  if (!parsed.success) throw new HttpProblem(404, 'Document not found');
+  return parsed.data;
+}
+
+export function memberIdOf(req: Request): string {
+  const parsed = z.uuid().safeParse(req.params.userId);
+  if (!parsed.success) throw new HttpProblem(404, 'Member not found');
+  return parsed.data;
+}
 
 /** The user's role on a (non-deleted) document, or undefined if they have no access at all. */
 export async function getRole(db: Database, documentId: string, userId: string): Promise<Role | undefined> {

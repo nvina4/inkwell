@@ -1,12 +1,12 @@
 import { CreateDocumentBody, RenameDocumentBody } from '@inkwell/contracts';
 import { auditLog, documentMembers, documents, documentStates, type Database } from '@inkwell/db';
 import { and, desc, eq, isNull, sql } from 'drizzle-orm';
-import { Router, type Request } from 'express';
-import { z } from 'zod';
+import { Router } from 'express';
 import { HttpProblem } from '../../http/problem.js';
 import { requireAuth, userIdOf } from '../auth/require-auth.js';
 import type { TokenService } from '../auth/tokens.js';
-import { assertRole, getRole } from './permissions.js';
+import { assertRole, documentIdOf, getRole } from './permissions.js';
+import { membersRouter } from './members.js';
 
 const EMPTY_STATE = Buffer.from([0, 0]);
 const EMPTY_STATE_VECTOR = Buffer.from([0]);
@@ -19,16 +19,11 @@ const publicDocument = {
   updatedAt: documents.updatedAt,
 };
 
-function documentIdOf(req: Request): string {
-  const parsed = z.uuid().safeParse(req.params.id);
-  if (!parsed.success) throw new HttpProblem(404, 'Document not found');
-  return parsed.data;
-}
-
 export function documentsRouter({ db, tokens }: { db: Database; tokens: TokenService }): Router {
   const router = Router();
 
   router.use(requireAuth(tokens));
+  router.use('/:id/members', membersRouter(db));
 
   router.post('/', async (req, res) => {
     const { title } = CreateDocumentBody.parse(req.body);
