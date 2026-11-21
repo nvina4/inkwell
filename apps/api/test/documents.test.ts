@@ -39,7 +39,11 @@ describe('documents and sharing', () => {
     app = createApp({
       logger: createLogger({ service: 'api-test', level: 'silent' }),
       db: createDb(pool),
-      tokens: createTokenService({ secret: 'test-secret-that-is-at-least-32-characters', accessTtl: '15m' }),
+      tokens: createTokenService({
+        secret: 'test-secret-that-is-at-least-32-characters',
+        collabSecret: 'test-collab-secret-that-is-at-least-32-chars',
+        accessTtl: '15m',
+      }),
       readinessChecks: [], // not needed here
       secureCookies: false,
     });
@@ -103,6 +107,22 @@ describe('documents and sharing', () => {
       .set(auth('editor'))
       .send({ email: 'outsider@test.local', role: 'editor' })
       .expect(403);
+  });
+
+  it('a member gets a 60-second ticket for THIS document, with their role inside', async () => {
+    const res = await request(app).post(`${doc()}/collab-ticket`).set(auth('viewer')).expect(200);
+    expect(res.body.role).toBe('viewer');
+    expect(res.body.expiresIn).toBe(60);
+
+    const payload = JSON.parse(
+      Buffer.from((res.body.ticket as string).split('.')[1]!, 'base64url').toString(),
+    );
+    expect(payload).toMatchObject({ doc: docId, role: 'viewer', aud: 'inkwell-collab' });
+    expect(payload.exp - payload.iat).toBe(60);
+  });
+
+  it('an outsider cannot get a ticket (404, like any unknown document)', async () => {
+    await request(app).post(`${doc()}/collab-ticket`).set(auth('outsider')).expect(404);
   });
 
   it('a viewer can leave, and then gets 404', async () => {

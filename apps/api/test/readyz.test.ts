@@ -51,7 +51,11 @@ describe('health endpoints', () => {
     await Promise.all([whenReady(redisCache), whenReady(redisQueue)]);
 
     app = createApp({
-      tokens: createTokenService({ secret: 'test-secret-that-is-at-least-32-characters', accessTtl: '15m' }),
+      tokens: createTokenService({
+        secret: 'test-secret-that-is-at-least-32-characters',
+        collabSecret: 'test-collab-secret-that-is-at-least-32-chars',
+        accessTtl: '15m',
+      }),
       logger,
       secureCookies: false,
       db: createDb(pool),

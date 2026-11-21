@@ -25,7 +25,11 @@ const redisQueue = createRedis(config.REDIS_QUEUE_URL, 'queue', logger);
 
 const db = createDb(pool);
 
-const tokens = createTokenService({ secret: config.JWT_SECRET, accessTtl: config.ACCESS_TOKEN_TTL });
+const tokens = createTokenService({
+  secret: config.JWT_SECRET,
+  accessTtl: config.ACCESS_TOKEN_TTL,
+  collabSecret: config.COLLAB_TICKET_SECRET,
+});
 
 const app = createApp({
   logger,

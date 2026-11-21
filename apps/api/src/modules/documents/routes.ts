@@ -1,4 +1,4 @@
-import { CreateDocumentBody, RenameDocumentBody } from '@inkwell/contracts';
+import { COLLAB_TICKET_TTL_SECONDS, CreateDocumentBody, RenameDocumentBody } from '@inkwell/contracts';
 import { auditLog, documentMembers, documents, documentStates, type Database } from '@inkwell/db';
 import { and, desc, eq, isNull, sql } from 'drizzle-orm';
 import { Router } from 'express';
@@ -104,6 +104,14 @@ export function documentsRouter({ db, tokens }: { db: Database; tokens: TokenSer
       data: { title },
     });
     res.json({ document: doc });
+  });
+
+  router.post('/:id/collab-ticket', async (req, res) => {
+    const id = documentIdOf(req);
+    const userId = userIdOf(req);
+    const role = assertRole(await getRole(db, id, userId), 'viewer');
+    const ticket = await tokens.signCollabTicket({ userId, documentId: id, role: role });
+    res.json({ ticket, role, expiresIn: COLLAB_TICKET_TTL_SECONDS });
   });
 
   router.delete('/:id', async (req, res) => {
