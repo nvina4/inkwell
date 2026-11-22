@@ -1,0 +1,31 @@
+{
+  "name": "@inkwell/collab",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "dev": "tsx watch --env-file-if-exists=../../.env src/main.ts",
+    "start": "node dist/main.js",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "smoke": "tsx test/smoke.ts"
+  },
+  "dependencies": {
+    "@hocuspocus/server": "4.9.0",
+    "@inkwell/contracts": "workspace:*",
+    "@inkwell/db": "workspace:*",
+    "@inkwell/observability": "workspace:*",
+    "drizzle-orm": "0.45.4",
+    "jose": "6.2.17",
+    "y-protocols": "1.0.7",
+    "yjs": "13.6.33",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@hocuspocus/provider": "4.9.0",
+    "@types/ws": "8.18.2",
+    "tsx": "4.23.15",
+    "ws": "8.23.0"
+  }
+}
