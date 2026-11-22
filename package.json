@@ -16,6 +16,7 @@
     "db:seed": "pnpm --filter @inkwell/db seed",
     "dev:api": "pnpm --filter @inkwell/api dev",
     "dev:collab": "pnpm --filter @inkwell/collab dev",
+    "dev:web": "pnpm --filter @inkwell/web dev",
     "test": "turbo run test"
   },
   "author": "",
