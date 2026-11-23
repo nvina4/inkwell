@@ -8,6 +8,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createApp } from '../src/http/app.js';
 import { createRedis } from '../src/infra/redis.js';
 import { createTokenService } from '../src/modules/auth/tokens.js';
+import { createMemoryLoginLimiter } from '../src/modules/auth/rate-limit.js';
 
 const logger = createLogger({ service: 'api-test', level: 'silent' });
 
@@ -59,6 +60,7 @@ describe('health endpoints', () => {
       logger,
       secureCookies: false,
       db: createDb(pool),
+      loginLimiter: createMemoryLoginLimiter(),
       readinessChecks: [
         { name: 'postgres', check: () => pool.query('SELECT 1') },
         { name: 'redisCache', check: () => redisCache.ping() },
