@@ -5,6 +5,7 @@ import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createApp } from '../src/http/app.js';
 import { createTokenService } from '../src/modules/auth/tokens.js';
+import { createMemoryLoginLimiter } from '../src/modules/auth/rate-limit.js';
 
 const PASSWORD = 'a-long-enough-test-password';
 type Who = 'owner' | 'editor' | 'viewer' | 'outsider';
@@ -39,6 +40,7 @@ describe('documents and sharing', () => {
     app = createApp({
       logger: createLogger({ service: 'api-test', level: 'silent' }),
       db: createDb(pool),
+      loginLimiter: createMemoryLoginLimiter(),
       tokens: createTokenService({
         secret: 'test-secret-that-is-at-least-32-characters',
         collabSecret: 'test-collab-secret-that-is-at-least-32-chars',
@@ -76,8 +78,6 @@ describe('documents and sharing', () => {
     await pool.end();
     await postgres.stop();
   });
-
-  // ── Provided ──────────────────────────────────────────────────────────
 
   it('no token → 401', async () => {
     await request(app).get(doc()).expect(401);

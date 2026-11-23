@@ -8,6 +8,7 @@ import { healthRouter, type ReadinessCheck } from './health.js';
 import { resolveRequestId } from './request-id.js';
 import type { TokenService } from '../modules/auth/tokens.js';
 import { documentsRouter } from '../modules/documents/routes.js';
+import type { LoginLimiter } from '../modules/auth/rate-limit.js';
 
 export interface AppDeps {
   logger: Logger;
@@ -15,9 +16,17 @@ export interface AppDeps {
   tokens: TokenService;
   readinessChecks: ReadinessCheck[];
   secureCookies: boolean;
+  loginLimiter: LoginLimiter;
 }
 
-export function createApp({ logger, db, tokens, readinessChecks, secureCookies }: AppDeps): Express {
+export function createApp({
+  logger,
+  db,
+  tokens,
+  readinessChecks,
+  secureCookies,
+  loginLimiter,
+}: AppDeps): Express {
   const app = express();
   app.disable('x-powered-by');
 
@@ -31,7 +40,7 @@ export function createApp({ logger, db, tokens, readinessChecks, secureCookies }
   app.use(healthRouter(readinessChecks));
   app.use(express.json({ limit: '100kb' }));
 
-  app.use('/api/v1/auth', authRouter({ db, tokens, secureCookies }));
+  app.use('/api/v1/auth', authRouter({ db, tokens, secureCookies, loginLimiter }));
   app.use('/api/v1/documents', documentsRouter({ db, tokens }));
 
   app.use(notFoundHandler);

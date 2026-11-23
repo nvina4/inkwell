@@ -5,6 +5,7 @@ import { createApp } from './http/app.js';
 import { createRedis } from './infra/redis.js';
 import { createDb, createPool } from '@inkwell/db';
 import { createTokenService } from './modules/auth/tokens.js';
+import { createRedisLoginLimiter } from './modules/auth/rate-limit.js';
 
 let config: ApiConfig;
 try {
@@ -36,6 +37,7 @@ const app = createApp({
   db,
   tokens,
   secureCookies: config.NODE_ENV === 'production',
+  loginLimiter: createRedisLoginLimiter(redisCache, logger),
   readinessChecks: [
     { name: 'postgres', check: () => pool.query('SELECT 1') },
     { name: 'redisCache', check: () => redisCache.ping() },

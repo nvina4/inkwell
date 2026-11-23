@@ -15,6 +15,7 @@ import {
   REFRESH_COOKIE_PATH,
   refreshCookieOptions,
 } from './refresh-tokens.js';
+import type { LoginLimiter } from './rate-limit.js';
 
 const DUMMY_HASH = await hashPassword('not-a-real-password-just-for-timing');
 
@@ -24,10 +25,12 @@ export function authRouter({
   db,
   tokens,
   secureCookies,
+  loginLimiter,
 }: {
   db: Database;
   tokens: TokenService;
   secureCookies: boolean;
+  loginLimiter: LoginLimiter;
 }): Router {
   const router = Router();
 
@@ -50,11 +53,22 @@ export function authRouter({
 
   router.post('/login', async (req, res) => {
     const input = LoginBody.parse(req.body);
+
+    const limitKey = `${input.email.toLowerCase()}|${req.ip ?? 'unknown'}`;
+    const limit = await loginLimiter.hit(limitKey);
+    if (!limit.allowed) {
+      res.setHeader('Retry-After', String(limit.retryAfterSeconds));
+      throw new HttpProblem(429, 'Too many login attempts');
+    }
+
     const [user] = await db.select().from(users).where(eq(users.email, input.email));
     const ok = await verifyPassword(user?.passwordHash ?? DUMMY_HASH, input.password);
     if (user === undefined || !ok) {
       throw new HttpProblem(401, 'Invalid email or password');
     }
+
+    await loginLimiter.reset(limitKey); // NEW: success clears the counter
+
     const accessToken = await tokens.signAccess(user.id);
     const refreshToken = await issueRefreshToken(db, user.id);
     res.cookie(REFRESH_COOKIE, refreshToken, refreshCookieOptions(secureCookies));

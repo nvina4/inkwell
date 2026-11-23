@@ -5,6 +5,7 @@ import request, { type Response } from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createApp } from '../src/http/app.js';
 import { createTokenService } from '../src/modules/auth/tokens.js';
+import { createMemoryLoginLimiter } from '../src/modules/auth/rate-limit.js';
 
 const PASSWORD = 'a-long-enough-test-password';
 const REFRESH = '/api/v1/auth/refresh';
@@ -47,6 +48,7 @@ describe('auth: register, login, refresh rotation, theft detection, logout', () 
     app = createApp({
       logger: createLogger({ service: 'api-test', level: 'silent' }),
       db: createDb(pool),
+      loginLimiter: createMemoryLoginLimiter(),
       tokens: createTokenService({
         secret: 'test-secret-that-is-at-least-32-characters',
         collabSecret: 'test-collab-secret-that-is-at-least-32-chars',
@@ -61,8 +63,6 @@ describe('auth: register, login, refresh rotation, theft detection, logout', () 
     await pool.end();
     await postgres.stop();
   });
-
-  // ── Provided ──────────────────────────────────────────────────────────
 
   it('register: 201, then the same email in different case → 409', async () => {
     const res = await request(app)
@@ -152,5 +152,33 @@ describe('auth: register, login, refresh rotation, theft detection, logout', () 
     await request(app).post(REFRESH).set('Cookie', b).expect(401);
 
     await request(app).post('/api/v1/auth/login').send({ email, password: PASSWORD }).expect(200);
+  });
+
+  it('a successful login resets the counter', async () => {
+    const { email } = await registerAndLogin('lena');
+    const login = (password: string) => request(app).post('/api/v1/auth/login').send({ email, password });
+
+    for (let i = 0; i < 4; i++) await login('wrong-password-123').expect(401);
+    await login(PASSWORD).expect(200); // resets
+    for (let i = 0; i < 4; i++) await login('wrong-password-123').expect(401); // still 401, not 429
+  });
+
+  it('6th attempt in the window → 429 with Retry-After, and the password is not even checked', async () => {
+    const email = 'kate@test.local';
+    await request(app)
+      .post('/api/v1/auth/register')
+      .send({ email, password: PASSWORD, displayName: 'Kate' })
+      .expect(201);
+
+    for (let i = 0; i < 5; i++) {
+      await request(app).post('/api/v1/auth/login').send({ email, password: 'wrong-password' }).expect(401);
+    }
+
+    const res = await request(app).post('/api/v1/auth/login').send({ email, password: PASSWORD }).expect(429);
+
+    const retryAfter = Number(res.get('Retry-After'));
+    expect(retryAfter).toBeGreaterThan(0);
+    expect(retryAfter).toBeLessThanOrEqual(900);
+    expect(res.body.title).toBe('Too many login attempts');
   });
 });
