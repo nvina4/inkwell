@@ -98,6 +98,7 @@ describe('documents and sharing', () => {
 
   it('the list shows each document with its members (names only, no emails)', async () => {
     const res = await request(app).get('/api/v1/documents').set(auth('editor')).expect(200);
+    expect(res.headers['cache-control']).toBe('no-store');
     const listed = (
       res.body.documents as { id: string; members: { displayName: string; email?: string }[] }[]
     ).find((d) => d.id === docId);

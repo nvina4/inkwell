@@ -28,6 +28,12 @@ export function createApp({
   loginLimiter,
 }: AppDeps): Express {
   const app = express();
+  // API responses are private and change all the time: no browser caching, no ETags/304s.
+  app.set('etag', false);
+  app.use((_req, res, next) => {
+    res.set('Cache-Control', 'no-store');
+    next();
+  });
   app.disable('x-powered-by');
 
   app.use(
