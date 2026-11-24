@@ -8,8 +8,8 @@ import type { DocumentSummary } from './DocumentsPage';
 
 const STATUS_LABEL: Record<CollabStatus, string> = {
   connecting: 'Connecting…',
-  connected: 'Connected',
-  disconnected: 'Offline, reconnecting…',
+  connected: 'All changes saved',
+  disconnected: 'Connection lost. Reconnecting…',
 };
 
 export function EditorPage() {
@@ -48,7 +48,7 @@ export function EditorPage() {
 
       {error !== null && <p className="error">{error}</p>}
       {error === null && !ready && <p className="hint">Loading document…</p>}
-      {role === 'viewer' && <p className="hint">You can view this document, but not edit it.</p>}
+      {role === 'viewer' && <p className="hint">View only. You can read along live, but not edit.</p>}
       {ready && <CollabEditor provider={provider} user={user} readOnly={role === 'viewer'} />}
     </div>
   );

@@ -1,0 +1,33 @@
+/*
+ * Inkwell design tokens: "the desk" (dark app chrome) and "the page"
+ * (the sheet you write on: Paper by default, Night as an option).
+ * Every colour and font in the app comes from here.
+ */
+:root {
+  /* The desk */
+  --desk: #0f1226; /* page background */
+  --surface: #1a1f3a; /* cards, inputs */
+  --surface-raised: #2a3052; /* owner badge, hover */
+  --line: #2c3354; /* borders */
+  --line-soft: #232948; /* header divider */
+  --text: #ece8df; /* main text on the desk */
+  --muted: #a3a8c3; /* secondary text */
+
+  /* Ink */
+  --wet-ink: #2f5bd3; /* primary actions */
+  --wet-ink-hover: #3d69e0; /* hover on primary actions */
+  --wet-ink-text: #7fa3f7; /* blue text and links on the desk */
+  --wet-ink-tint: #1e2b5c; /* editor badge background */
+  --wet-ink-tint-text: #a9c1fa; /* editor badge text */
+  --sealing-wax: #e07a84; /* errors (lighter red, readable on dark) */
+
+  /* The page */
+  --paper: #f6f3ec;
+  --paper-ink: #161a33;
+  --paper-rule: #c9c3b4; /* the little lines on the document icon */
+
+  /* Typography */
+  --font-ui: 'Inter Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-display: 'Instrument Serif', Georgia, serif;
+  --font-read: 'Newsreader', Georgia, serif; /* long-form text on the page */
+}

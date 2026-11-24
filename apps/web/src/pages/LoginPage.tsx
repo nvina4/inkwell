@@ -2,6 +2,7 @@ import { useState, type SubmitEvent } from 'react';
 import { Navigate } from 'react-router';
 import { ApiError } from '../api/client';
 import { useAuth } from '../auth/AuthContext';
+import { Logo } from '../components/Logo';
 
 export function LoginPage() {
   const { user, login } = useAuth();
@@ -30,7 +31,10 @@ export function LoginPage() {
   return (
     <main className="center">
       <form className="card" onSubmit={(event) => void onSubmit(event)}>
-        <h1>Inkwell</h1>
+        <header className="brand-header">
+          <Logo size="lg" />
+          <p className="tagline">Write together. Nothing gets lost.</p>
+        </header>
         <label>
           Email
           <input

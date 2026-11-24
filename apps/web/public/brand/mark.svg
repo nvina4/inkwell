@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="Inkwell">
+  <defs>
+    <pattern id="bR" patternUnits="userSpaceOnUse" width="1.4" height="1.4" patternTransform="rotate(38)"><rect width="0.38" height="1.4" fill="#000000" fill-opacity="0.2"/></pattern>
+    <pattern id="bL" patternUnits="userSpaceOnUse" width="1.4" height="1.4" patternTransform="rotate(-38)"><rect width="0.38" height="1.4" fill="#000000" fill-opacity="0.2"/></pattern>
+    <symbol id="quill" viewBox="0 0 40 120">
+      <path d="M20.4 90 C15 84 11.5 72 11 60 C10.8 50 12.5 44 14 40 L19.2 43 L15.2 36 C17 24 20.5 14 23.6 8 Z" fill="#ECE8DF"/>
+      <path d="M20.8 92 C27 86 33 74 34 62 L27.8 59 L34.6 54 C35.5 40 32 24 26.5 12 C25.5 9 24.6 7 24.2 6 Z" fill="#ECE8DF"/>
+      <path d="M20.4 90 C15 84 11.5 72 11 60 C10.8 50 12.5 44 14 40 L19.2 43 L15.2 36 C17 24 20.5 14 23.6 8 Z" fill="url(#bL)"/>
+      <path d="M20.8 92 C27 86 33 74 34 62 L27.8 59 L34.6 54 C35.5 40 32 24 26.5 12 C25.5 9 24.6 7 24.2 6 Z" fill="url(#bR)"/>
+      <path d="M20.1 119.5 L18.6 113 C18.6 104 19 96 19.6 90 C20.3 60 21.8 30 23.6 4 L24.4 4 C22.8 30 21.6 60 21.2 90 C21.6 96 21.8 104 21.6 113 Z" fill="#8FA9F7"/>
+      <path d="M20.1 119.5 L18.6 113 C18.6 110 18.7 107 18.8 105 L21.7 105 C21.7 108 21.7 111 21.6 113 Z" fill="#7FA3F7"/>
+    </symbol>
+    <clipPath id="ink"><path d="M0 60 Q50 63.5 100 60 L100 110 L0 110 Z"/></clipPath>
+    <clipPath id="abv"><path d="M-20 -20 L120 -20 L120 60 L100 60 Q50 63.5 0 60 L-20 60 Z"/></clipPath>
+  </defs>
+  <path d="M50 6 C50 6 17 45 17 64 A33 33 0 0 0 83 64 C83 45 50 6 50 6 Z" fill="#2F5BD3" clip-path="url(#ink)"/>
+  <path d="M50 8 C50 8 19 45 19 64 A31 31 0 0 0 81 64 C81 45 50 8 50 8 Z" fill="none" stroke="#ECE8DF" stroke-width="3"/>
+  <rect x="33.5" y="42" width="5" height="38" rx="1.2" fill="#7FA3F7"/>
+  <ellipse cx="66" cy="61.4" rx="6" ry="1.1" fill="none" stroke="#7FA3F7" stroke-width="0.6" opacity="0.7"/>
+  <g clip-path="url(#abv)"><g transform="translate(60 72) rotate(26) scale(0.5) translate(-20.1 -119.5)"><use href="#quill" width="40" height="120"/></g></g>
+</svg>
