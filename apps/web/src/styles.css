@@ -388,23 +388,155 @@ button.link:hover:not(:disabled) {
   border: 1px solid var(--line);
 }
 
-/* ── Editor (redesigned in part B) ───────────────────────────────── */
+/* ── Editor: paper on the desk ───────────────────────────────────── */
+.editor-page {
+  min-height: 100vh;
+  padding: 0 24px 80px;
+}
+
+.editor-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 20px 16px 28px;
+}
+
+.editor-bar-left,
+.editor-bar-right {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.bar-mark img {
+  display: block;
+}
+
+.back-link {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--muted);
+  text-decoration: none;
+}
+
+.back-link:hover {
+  color: var(--text);
+}
+
 .status {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
   font-size: 14px;
   color: var(--muted);
 }
 
-.editor .tiptap {
-  min-height: 60vh;
-  padding: 48px 88px;
+/* The status drop: wet ink while connecting, dried (paper-white) when saved, faded when offline */
+.status-drop-connecting {
+  color: var(--wet-ink-text);
+}
+
+.status-drop-connected {
+  color: var(--text);
+}
+
+.status-drop-disconnected {
+  color: var(--line);
+}
+
+/* Paper / Night switch */
+.segmented {
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--desk);
+}
+
+.segmented button {
+  height: 34px;
+  padding: 0 14px;
+  border-radius: 7px;
+  font-size: 14px;
+  font-weight: 500;
+  background: transparent;
+  color: var(--muted);
+}
+
+.segmented button:hover:not(:disabled) {
+  background: var(--surface);
+  color: var(--text);
+}
+
+.segmented button[aria-pressed='true'] {
   background: var(--paper);
   color: var(--paper-ink);
+}
+
+.segmented button[aria-pressed='true']:last-child {
+  background: var(--surface-raised);
+  color: var(--text);
+}
+
+/* The sheet of paper lying on the desk */
+.sheet {
+  max-width: 780px;
+  min-height: 78vh;
+  margin: 0 auto;
+  padding: 72px 88px 96px;
   border-radius: 4px;
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.45);
+  transition:
+    background 0.25s,
+    color 0.25s;
+}
+
+.sheet-paper {
+  background: var(--paper);
+  color: var(--paper-ink);
+}
+
+.sheet-night {
+  background: var(--night-page);
+  color: var(--night-ink);
+  border: 1px solid var(--line);
+}
+
+.sheet-title {
+  font-size: 48px;
+  line-height: 1.05;
+  min-height: 1.05em;
+}
+
+.sheet-meta {
+  margin: 10px 0 32px;
+  min-height: 1.2em;
+  font-size: 14px;
+  opacity: 0.65;
+}
+
+.sheet-loading {
+  margin: 0;
+  font-family: var(--font-read);
+  font-size: 19px;
+  opacity: 0.5;
+}
+
+.editor-error {
+  margin-top: 15vh;
+  text-align: center;
+  font-size: 18px;
+}
+
+.editor .tiptap {
+  min-height: 50vh;
   font-family: var(--font-read);
   font-size: 19px;
   line-height: 1.6;
   outline: none;
-  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
 }
 
 .editor .tiptap p {
@@ -418,12 +550,10 @@ button.link:hover:not(:disabled) {
   font-weight: 400;
 }
 
-.page > .hint {
-  margin-top: 12px;
-}
-
-.editor {
-  margin-top: 28px;
+@media (max-width: 700px) {
+  .sheet {
+    padding: 40px 24px 64px;
+  }
 }
 
 /* Other people's cursors (class names come from @tiptap/extension-collaboration-caret) */

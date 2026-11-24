@@ -94,7 +94,7 @@ export function documentsRouter({ db, tokens }: { db: Database; tokens: TokenSer
       list.push({ id: member.id, displayName: member.displayName });
       membersByDoc.set(member.documentId, list);
     }
-    res.json({ documents: rows });
+    res.json({ documents: rows.map((row) => ({ ...row, members: membersByDoc.get(row.id) ?? [] })) });
   });
 
   router.get('/:id', async (req, res) => {

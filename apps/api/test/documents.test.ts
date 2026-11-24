@@ -96,6 +96,18 @@ describe('documents and sharing', () => {
     expect(outsider.body.title).toBe(missing.body.title);
   });
 
+  it('the list shows each document with its members (names only, no emails)', async () => {
+    const res = await request(app).get('/api/v1/documents').set(auth('editor')).expect(200);
+    const listed = (
+      res.body.documents as { id: string; members: { displayName: string; email?: string }[] }[]
+    ).find((d) => d.id === docId);
+    expect(listed?.members.map((m) => m.displayName)).toEqual(['editor', 'owner', 'viewer']); // sorted by name
+    expect(listed?.members.every((m) => m.email === undefined)).toBe(true);
+
+    const outsider = await request(app).get('/api/v1/documents').set(auth('outsider')).expect(200);
+    expect((outsider.body.documents as { id: string }[]).some((d) => d.id === docId)).toBe(false);
+  });
+
   it('a viewer cannot rename (403), an editor can (200)', async () => {
     await request(app).patch(doc()).set(auth('viewer')).send({ title: 'Renamed' }).expect(403);
     await request(app).patch(doc()).set(auth('editor')).send({ title: 'Renamed' }).expect(200);

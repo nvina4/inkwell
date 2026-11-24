@@ -25,6 +25,8 @@
   --paper: #f6f3ec;
   --paper-ink: #161a33;
   --paper-rule: #c9c3b4; /* the little lines on the document icon */
+  --night-page: #1a1f3a; /* the sheet in Night mode */
+  --night-ink: #e9e4d8; /* text on the Night sheet */
 
   /* Typography */
   --font-ui: 'Inter Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
