@@ -6,6 +6,7 @@ import { useAuth } from '../auth/AuthContext';
 import { Avatar } from '../components/Avatar';
 import { Logo } from '../components/Logo';
 import { timeAgo } from '../lib/time';
+import { AvatarStack, type Person } from '../components/AvatarStack';
 
 export interface DocumentSummary {
   id: string;
@@ -14,6 +15,7 @@ export interface DocumentSummary {
   createdAt: string;
   updatedAt: string;
   role: Role;
+  members: Person[];
 }
 
 export function DocumentsPage() {
@@ -130,6 +132,7 @@ export function DocumentsPage() {
                     </span>
                   </span>
                   <span className="doc-meta">
+                    <AvatarStack people={doc.members} />
                     <span className={`badge badge-${doc.role}`}>{doc.role}</span>
                   </span>
                 </Link>

@@ -84,6 +84,11 @@ a {
   margin-left: -8px;
 }
 
+.avatar-more {
+  background: var(--surface-raised);
+  color: var(--text);
+}
+
 /* ── Forms and buttons ───────────────────────────────────────────── */
 label,
 .field-label {

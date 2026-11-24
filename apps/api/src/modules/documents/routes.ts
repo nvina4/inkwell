@@ -1,6 +1,6 @@
 import { COLLAB_TICKET_TTL_SECONDS, CreateDocumentBody, RenameDocumentBody } from '@inkwell/contracts';
-import { auditLog, documentMembers, documents, documentStates, type Database } from '@inkwell/db';
-import { and, desc, eq, isNull, sql } from 'drizzle-orm';
+import { auditLog, documentMembers, documents, documentStates, users, type Database } from '@inkwell/db';
+import { and, asc, desc, eq, inArray, isNull, sql } from 'drizzle-orm';
 import { Router } from 'express';
 import { HttpProblem } from '../../http/problem.js';
 import { requireAuth, userIdOf } from '../auth/require-auth.js';
@@ -74,6 +74,26 @@ export function documentsRouter({ db, tokens }: { db: Database; tokens: TokenSer
       .where(and(eq(documentMembers.userId, userIdOf(req)), isNull(documents.deletedAt)))
       .orderBy(desc(documents.updatedAt))
       .limit(100);
+
+    // Members of ALL these documents in ONE query (not one query per document: the N+1 problem).
+    const ids = rows.map((row) => row.id);
+    const memberRows =
+      ids.length === 0
+        ? []
+        : await db
+            .select({ documentId: documentMembers.documentId, id: users.id, displayName: users.displayName })
+            .from(documentMembers)
+            .innerJoin(users, eq(users.id, documentMembers.userId))
+            .where(inArray(documentMembers.documentId, ids))
+            .orderBy(asc(users.displayName));
+
+    // Group: documentId → [{ id, displayName }, ...]
+    const membersByDoc = new Map<string, { id: string; displayName: string }[]>();
+    for (const member of memberRows) {
+      const list = membersByDoc.get(member.documentId) ?? [];
+      list.push({ id: member.id, displayName: member.displayName });
+      membersByDoc.set(member.documentId, list);
+    }
     res.json({ documents: rows });
   });
 
