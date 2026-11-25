@@ -5,6 +5,7 @@ import { EditorContent, useEditor } from '@tiptap/react';
 import StarterKit from '@tiptap/starter-kit';
 import type { User } from '../auth/AuthContext';
 import { colorFor } from './colors';
+import { FormatMenu } from './FormatMenu';
 
 interface Props {
   provider: HocuspocusProvider;
@@ -31,5 +32,10 @@ export function CollabEditor({ provider, user, readOnly }: Props) {
     [provider, readOnly], // re-create the editor if either changes
   );
 
-  return <EditorContent editor={editor} className="editor" />;
+  return (
+    <>
+      {!readOnly && <FormatMenu editor={editor} />}
+      <EditorContent editor={editor} className="editor" />
+    </>
+  );
 }

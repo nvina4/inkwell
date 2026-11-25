@@ -609,6 +609,55 @@ button.link:hover:not(:disabled) {
   }
 }
 
+/* Formatting menu that floats above selected text (collab/FormatMenu.tsx) */
+.format-menu {
+  display: flex;
+  gap: 2px;
+  padding: 4px;
+  background: var(--desk);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+}
+
+.format-menu button {
+  width: 34px;
+  height: 32px;
+  padding: 0;
+  border-radius: 6px;
+  font-family: var(--font-read);
+  font-size: 17px;
+  background: transparent;
+  color: var(--text);
+}
+
+.format-menu button:nth-child(2) {
+  font-style: italic;
+}
+
+.format-menu button:hover:not(:disabled) {
+  background: var(--surface-raised);
+}
+
+.format-menu button[aria-pressed='true'],
+.format-menu button[aria-pressed='true']:hover:not(:disabled) {
+  background: var(--wet-ink);
+  color: #fff;
+}
+
+/* Lists and quotes on the page */
+.editor .tiptap ul {
+  padding-left: 1.4em;
+}
+
+.editor .tiptap blockquote {
+  margin: 0 0 0.9rem;
+  padding-left: 1em;
+  border-left: 3px solid currentColor;
+  opacity: 0.8;
+  font-style: italic;
+}
+
 /* Other people's cursors (class names come from @tiptap/extension-collaboration-caret) */
 .collaboration-carets__caret {
   position: relative;
