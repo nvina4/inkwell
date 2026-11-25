@@ -24,7 +24,7 @@ export function CollabEditor({ provider, user, readOnly }: Props) {
 
         CollaborationCaret.configure({
           provider,
-          user: { name: user.displayName, color: colorFor(user.id) },
+          user: { id: user.id, name: user.displayName, color: colorFor(user.id) },
         }),
       ],
     },

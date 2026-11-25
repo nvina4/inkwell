@@ -446,6 +446,11 @@ button.link:hover:not(:disabled) {
   color: var(--line);
 }
 
+/* Who's here: avatars sit on the desk colour in the bar */
+.editor-bar .avatar-stack .avatar {
+  border-color: var(--desk);
+}
+
 /* Paper / Night switch */
 .segmented {
   display: flex;

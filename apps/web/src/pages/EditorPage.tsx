@@ -9,6 +9,9 @@ import { StatusDrop } from '../components/StatusDrop';
 import { timeAgo } from '../lib/time';
 import { usePageTheme } from '../lib/usePageTheme';
 import type { DocumentSummary } from './DocumentsPage';
+import { usePresence } from '../collab/usePresence';
+import { AvatarStack } from '../components/AvatarStack';
+import { hereText } from '../lib/presence';
 
 const STATUS_LABEL: Record<CollabStatus, string> = {
   connecting: 'Connecting…',
@@ -22,6 +25,7 @@ export function EditorPage() {
   const { provider, status, synced, role, error } = useCollabProvider(id);
   const [doc, setDoc] = useState<DocumentSummary | null>(null);
   const [pageTheme, setPageTheme] = usePageTheme();
+  const others = usePresence(provider, user?.id);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -61,7 +65,14 @@ export function EditorPage() {
           )}
         </div>
         <div className="editor-bar-right">
-          {/* Part C: who's here */}
+          {user !== null && ready && (
+            <AvatarStack
+              people={[...others, { id: user.id, displayName: user.displayName }]}
+              max={4}
+              size={32}
+              label="Here now"
+            />
+          )}
           {role !== null && (
             <span className={`badge badge-${role}`}>{role === 'viewer' ? 'View only' : role}</span>
           )}
@@ -74,7 +85,10 @@ export function EditorPage() {
       ) : (
         <main className={`sheet sheet-${pageTheme}`}>
           <h1 className="sheet-title">{doc?.title ?? ' '}</h1>
-          <p className="sheet-meta">{doc !== null && `Edited ${timeAgo(doc.updatedAt)}`}</p>
+          <p className="sheet-meta">
+            {doc !== null && `Edited ${timeAgo(doc.updatedAt)}`}
+            {others.length > 0 && ` · ${hereText(others)}`}
+          </p>
           {ready ? (
             <CollabEditor provider={provider} user={user} readOnly={role === 'viewer'} />
           ) : (

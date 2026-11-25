@@ -9,13 +9,14 @@ interface AvatarStackProps {
   people: Person[];
   max?: number;
   size?: number;
+  label?: string;
 }
 
-export function AvatarStack({ people, max = 3, size = 28 }: AvatarStackProps) {
+export function AvatarStack({ people, max = 3, size = 28, label = 'Members' }: AvatarStackProps) {
   const shown = people.slice(0, max);
   const extra = people.length - shown.length;
   return (
-    <span className="avatar-stack" aria-label={`Members: ${people.map((p) => p.displayName).join(', ')}`}>
+    <span className="avatar-stack" aria-label={`${label}: ${people.map((p) => p.displayName).join(', ')}`}>
       {shown.map((person) => (
         <Avatar key={person.id} userId={person.id} name={person.displayName} size={size} />
       ))}
