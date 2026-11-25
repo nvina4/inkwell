@@ -190,7 +190,55 @@ button.link:hover:not(:disabled) {
   gap: 16px;
 }
 
-.card > .hint:last-child {
+.demo {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 8px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+}
+
+.demo-title {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.demo-buttons {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.demo-button {
+  height: auto;
+  padding: 10px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  background: var(--desk);
+  border: 1px solid var(--line);
+  color: var(--text);
+}
+
+.demo-button:hover:not(:disabled) {
+  background: var(--surface-raised);
+  border-color: var(--wet-ink);
+}
+
+.demo-name {
+  font-size: 15px;
+}
+
+.demo-role {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.demo .hint {
   text-align: center;
   font-size: 13px;
 }

@@ -4,15 +4,37 @@ import { ApiError } from '../api/client';
 import { useAuth } from '../auth/AuthContext';
 import { Logo } from '../components/Logo';
 
+/** Seed accounts for the public demo. The password comes from the build (VITE_DEMO_PASSWORD), never hard-coded. */
+const DEMO_PASSWORD = import.meta.env.VITE_DEMO_PASSWORD as string | undefined;
+const DEMO_ACCOUNTS = [
+  { email: 'alice@inkwell.local', name: 'Alice', hint: 'owner' },
+  { email: 'bob@inkwell.local', name: 'Bob', hint: 'can write' },
+  { email: 'carol@inkwell.local', name: 'Carol', hint: 'read only' },
+] as const;
+
 export function LoginPage() {
   const { user, login } = useAuth();
-  const [email, setEmail] = useState('alice@inkwell.local');
+  const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
   // Already logged in? Go to the home page.
   if (user !== null) return <Navigate to="/" replace />;
+
+  async function signInAs(demoEmail: string) {
+    if (DEMO_PASSWORD === undefined) return;
+    setBusy(true);
+    setError(null);
+
+    try {
+      await login(demoEmail, DEMO_PASSWORD);
+    } catch (err) {
+      setError(err instanceof ApiError ? err.title : 'Something went wrong. Is the API running?');
+    } finally {
+      setBusy(false);
+    }
+  }
 
   async function onSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault(); // stop the browser's default full-page form submit
@@ -67,7 +89,26 @@ export function LoginPage() {
         <button type="submit" disabled={busy}>
           {busy ? 'Signing in…' : 'Sign in'}
         </button>
-        <p className="hint">Demo: alice@, bob@ or carol@inkwell.local · inkwell-dev-password</p>
+        {DEMO_PASSWORD !== undefined && (
+          <div className="demo">
+            <p className="demo-title">Or try it instantly as</p>
+            <div className="demo-buttons">
+              {DEMO_ACCOUNTS.map((account) => (
+                <button
+                  key={account.email}
+                  type="button"
+                  className="demo-button"
+                  disabled={busy}
+                  onClick={() => void signInAs(account.email)}
+                >
+                  <span className="demo-name">{account.name}</span>
+                  <span className="demo-role">{account.hint}</span>
+                </button>
+              ))}
+            </div>
+            <p className="hint">Tip: open a second window as someone else to see live collaboration.</p>
+          </div>
+        )}
       </form>
     </main>
   );
