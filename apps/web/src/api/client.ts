@@ -51,7 +51,6 @@ function send(method: Method, path: string, body: unknown): Promise<Response> {
   });
 }
 
-/** Turn an error response (Problem Details, Exercise 11) into an ApiError. */
 async function toApiError(res: Response): Promise<ApiError> {
   const body: unknown = await res.json().catch(() => null);
   const title =

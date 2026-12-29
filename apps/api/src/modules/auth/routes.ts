@@ -67,7 +67,7 @@ export function authRouter({
       throw new HttpProblem(401, 'Invalid email or password');
     }
 
-    await loginLimiter.reset(limitKey); // NEW: success clears the counter
+    await loginLimiter.reset(limitKey);
 
     const accessToken = await tokens.signAccess(user.id);
     const refreshToken = await issueRefreshToken(db, user.id);

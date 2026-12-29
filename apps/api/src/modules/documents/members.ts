@@ -54,7 +54,6 @@ export function membersRouter(db: Database): Router {
         });
       });
     } catch (err) {
-      // The composite primary key from Exercise 9b: one role per person per document.
       if (isUniqueViolation(err, 'document_members_pkey')) throw new HttpProblem(409, 'Already a member');
       throw err;
     }
@@ -89,7 +88,6 @@ export function membersRouter(db: Database): Router {
     res.json({ member: { userId: targetId, role } });
   });
 
-  // ── Remove / leave: YOUR PART ─────────────────────────────────────────
   router.delete('/:userId', async (req, res) => {
     const id = documentIdOf(req);
     const actorId = userIdOf(req);

@@ -17,7 +17,7 @@ const wait = (ms: number) =>
     setTimeout(resolve, ms);
   });
 
-// ── Talking to the API (like the curl commands, but in code) ───────────
+//Talking to the API (like the curl commands, but in code)
 
 async function api<T>(path: string, token?: string, body?: unknown): Promise<T> {
   const res = await fetch(`${API}${path}`, {
@@ -45,7 +45,7 @@ async function ticketFor(token: string, documentId: string): Promise<string> {
   return ticket;
 }
 
-// ── A fake browser: connects to the collab server, keeps a local copy of the document ──
+// A fake browser: connects to the collab server, keeps a local copy of the document
 
 function connect(documentName: string, ticket: string) {
   const doc = new Y.Doc();
@@ -72,7 +72,7 @@ function connect(documentName: string, ticket: string) {
   };
 }
 
-// ── The scenario ───────────────────────────────────────────────────────
+// The scenario
 
 const alice = await login('alice');
 const bob = await login('bob');

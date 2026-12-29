@@ -33,7 +33,6 @@ const server = new Server<ConnectionContext>({
 
   websocketOptions: { maxPayload: 2 * 1024 * 1024 },
 
-  // ── 1. Who may connect? (YOUR PART) ─────────────────────────────────
   async onAuthenticate({ token, documentName, connectionConfig }) {
     const claims = await verifyTicket(token);
     if (claims.doc !== documentName) {

@@ -8,6 +8,8 @@ const ApiConfigSchema = z.object({
   JWT_SECRET: z.string().min(32, 'must be at least 32 characters'),
   COLLAB_TICKET_SECRET: z.string().min(32, 'must be at least 32 characters'),
   ACCESS_TOKEN_TTL: z.string().default('15m'),
+  DB_POOL_MAX: z.coerce.number().int().min(1).max(20).default(10),
+  TRUST_PROXY_HOPS: z.coerce.number().int().min(0).max(5).default(0),
   DATABASE_URL: z
     .url()
     .refine((v) => v.startsWith('postgres://') || v.startsWith('postgresql://'), 'must be a postgres:// URL'),

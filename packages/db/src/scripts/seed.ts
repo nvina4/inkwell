@@ -12,6 +12,7 @@ const env = loadEnv(
     LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).default('info'),
     NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
     SEED_PASSWORD: z.string().min(12).default('inkwell-dev-password'),
+    SEED_CONFIRM_HOST: z.string().optional(),
   }),
 );
 const log = createLogger({ service: 'db-seed', level: env.LOG_LEVEL });
@@ -20,6 +21,22 @@ const log = createLogger({ service: 'db-seed', level: env.LOG_LEVEL });
 if (env.NODE_ENV === 'production') {
   log.fatal('refusing to seed a production database');
   process.exit(1);
+}
+
+// Safety 2
+const dbHost = new URL(env.DATABASE_URL).hostname;
+const isLocal = dbHost === 'localhost' || dbHost === '127.0.0.1' || dbHost === '[::1]';
+
+if (!isLocal) {
+  if (env.SEED_CONFIRM_HOST !== dbHost) {
+    log.fatal({ dbHost }, 'refusing to seed a remote database: set SEED_CONFIRM_HOST to its host to confirm');
+    process.exit(1);
+  }
+
+  if (env.SEED_PASSWORD === 'inkwell-dev-password') {
+    log.fatal('refusing to seed a remote database with the dev password: set SEED_PASSWORD');
+    process.exit(1);
+  }
 }
 
 const SEED_USERS: { email: string; displayName: string; role: Role }[] = [
