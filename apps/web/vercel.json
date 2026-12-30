@@ -2,8 +2,10 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "buildCommand": "cd ../.. && pnpm turbo run build --filter=@inkwell/web",
   "outputDirectory": "dist",
+  "regions": ["fra1"],
   "rewrites": [
     { "source": "/api/(.*)", "destination": "/api" },
+    { "source": "/(healthz|readyz)", "destination": "/api" },
     { "source": "/(.*)", "destination": "/index.html" }
   ]
 }
