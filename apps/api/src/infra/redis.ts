@@ -4,7 +4,7 @@ import { Redis } from 'ioredis';
 export function createRedis(url: string, name: string, log: Logger): Redis {
   const client = new Redis(url, {
     lazyConnect: true,
-    enableOfflineQueue: false, // Redis down → commands fail immediately
+    enableOfflineQueue: true,
     maxRetriesPerRequest: 1,
     connectTimeout: 2_000,
     retryStrategy: (attempt) => Math.min(attempt * 200, 2_000), // keep reconnecting in the background
