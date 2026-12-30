@@ -13,8 +13,8 @@ const ApiConfigSchema = z.object({
   DATABASE_URL: z
     .url()
     .refine((v) => v.startsWith('postgres://') || v.startsWith('postgresql://'), 'must be a postgres:// URL'),
-  REDIS_CACHE_URL: z.url().refine((v) => v.startsWith('redis://'), 'must be a redis:// URL'),
-  REDIS_QUEUE_URL: z.url().refine((v) => v.startsWith('redis://'), 'must be a redis:// URL'),
+  REDIS_CACHE_URL: z.url().refine((u) => /^rediss?:\/\//.test(u), 'must be a redis:// or rediss:// URL'),
+  REDIS_QUEUE_URL: z.url().refine((u) => /^rediss?:\/\//.test(u), 'must be a redis:// or rediss:// URL'),
 });
 
 export type ApiConfig = z.infer<typeof ApiConfigSchema>;
