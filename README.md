@@ -10,11 +10,7 @@ Several people edit the same document at once, each with their own live cursor, 
 ![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6)
 ![Node](https://img.shields.io/badge/Node-26-339933)
 
-
-
 https://github.com/user-attachments/assets/0cb5da3e-75b1-4a2f-9044-c1acd5aa0731
-
-
 
 _Alice on a Mac and Bob on a phone over 5G, editing the same document live._
 
